@@ -253,7 +253,7 @@ footer a{color:inherit}
 </dialog>
 
 <script type="module">
-import { LIMITS, UPGRADE_URL } from './config.js';
+import { LIMITS, UPGRADE_URL, SHOP_URL } from './config.js';
 import * as Auth from './auth.js';
 import * as Store from './store.js';
 import * as Vocab from './vocab.js';
@@ -283,14 +283,36 @@ async function onAccount(u, p) {
   await renderHistory();
   await checkDraft();
   updateGo();
+  afterPayment().catch(() => {});
 }
-function upgrade(reason) {
+async function upgrade(reason) {
   if (!user && Auth.configured) { openAuth(false, reason ? reason + '，請先登入再升級。' : ''); return; }
-  if (UPGRADE_URL) {
+  if (SHOP_URL && user) {
+    // 到 wingfeeling 數位商店結帳，付款完會回到這裡（網址帶 ?order=訂單編號）
+    try { location.href = await Auth.checkoutUrl(); } catch (e) { alert(e.message); }
+  } else if (UPGRADE_URL) {
     const u = new URL(UPGRADE_URL);
     if (user) { u.searchParams.set('uid', user.uid); if (user.email) u.searchParams.set('email', user.email); }
     window.open(u, '_blank', 'noopener');
   } else alert('付費版即將推出，敬請期待！');
+}
+// 從總店付款回來（?order=…）：等總店記好付費版，最多等 1 分鐘
+let orderBack = new URLSearchParams(location.search).get('order');
+async function afterPayment() {
+  if (!orderBack || !user) return;
+  const no = orderBack; orderBack = null;
+  history.replaceState(null, '', location.pathname);
+  for (let i = 0; i < 12; i++) {
+    if (plan === 'pro') { alert('付款成功，已經升級為付費版！'); return; }
+    let st = null;
+    try { const r = await fetch(SHOP_URL + '/api/order?no=' + encodeURIComponent(no)); if (r.ok) st = await r.json(); } catch {}
+    if (st && st.status === 'failed') { alert('付款沒有成功' + (st.rtn_msg ? '（' + st.rtn_msg + '）' : '') + '，沒有扣款，可以再試一次。'); return; }
+    if (st && st.status === 'waiting') { alert('已經取得繳費資料，繳費完成後就會自動變成付費版（重新整理頁面就會看到）。'); return; }
+    await new Promise(r => setTimeout(r, 5000));
+    plan = await Auth.refreshPlan(); renderAccount(); updateGo();
+  }
+  if (plan === 'pro') alert('付款成功，已經升級為付費版！');
+  else alert('還沒收到付款結果。如果已經付款成功，晚一點重新整理就會變成付費版；有問題請到 wingfeeling 數位商店的客服，附上訂單編號 ' + no);
 }
 $('upBtn').onclick = () => upgrade();
 $('logoutBtn').onclick = async () => { await Auth.logout(); };

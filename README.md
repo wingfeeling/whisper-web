@@ -17,19 +17,15 @@
 1. 把整個資料夾的檔案（含 `.nojekyll`）上傳到 GitHub repository。
 2. Settings → Pages → Deploy from a branch → `main` / `(root)`。
 
-## 開啟登入功能（Firebase，免費額度就夠用）
-1. 到 https://console.firebase.google.com 建立專案。
-2. 專案設定 → 一般 → 新增「網頁應用程式」，把 `apiKey / authDomain / projectId / appId` 貼到 `config.js`。
-3. Authentication → Sign-in method：啟用「電子郵件/密碼」和「Google」。
-4. Authentication → 設定 → 授權網域：加入 `你的帳號.github.io`（以及你自己的網域）。
-5. Firestore Database → 建立資料庫 → 規則：貼上 `firestore.rules` 的內容並發布。
-
-沒填 Firebase 設定時，網站以「訪客模式」運作，一樣可以轉檔。
-
-## 把使用者設為付費版
-Firestore → 集合 `users` → 文件 ID = 使用者的 UID（在 Authentication 列表可以看到）→ 欄位 `plan`（字串）= `pro`。
-之後接金流時，由付款成功通知（webhook，例如 Firebase Cloud Functions）自動寫這個欄位即可。
-`config.js` 的 `UPGRADE_URL` 填付款頁網址，按「升級」時會自動帶上 `uid` 與 `email` 參數，方便金流回傳時對應帳號。
+## 登入與付費版（接 wingfeeling 數位商店）
+- 登入用的 Firebase 專案跟總店、PDF 編輯器共用：`pdf-editor-54ab7`（已經填在 `config.js`）。同一個帳號在三個地方是同一個人。
+- Firebase 主控台 → `pdf-editor-54ab7` → Authentication：
+  - 設定 → 授權網域：要有 `wingfeeling.github.io`
+  - 登入方式：Google 已啟用；要讓人用 Email／密碼註冊，也要啟用「電子郵件/密碼」
+- 「升級付費版」→ 到總店結帳（`config.js` 的 `SHOP_URL`、`SHOP_SERVICE = 'whisper'`）→ 綠界付款 → 回到這裡自動變成付費版。
+- 付費版記在總店（出貨方式「總店記錄權限」），網站登入後呼叫總店的 `/api/me/entitlements` 查。這個網站不用後端，也不用 Firestore。
+- 手動開通、延長、收回：總店管理後台 →「付費權限」。
+- `firestore.rules` 已經用不到（以前把 `plan` 寫在 Firestore 的做法停用了）。
 
 ## 免費版限制（可在 config.js 調整）
 - 單一檔案最多 60 分鐘（超過可選「先轉前 60 分鐘」）
