@@ -7,7 +7,7 @@
 <title>語音轉文字｜檔案不離開你的電腦</title>
 <meta name="author" content="wingfeeling">
 <meta name="copyright" content="© 2026 wingfeeling">
-<meta name="description" content="免上傳的語音轉文字工具。辨識直接在你的電腦裡執行，錄音與檔案不會離開你的電腦。支援自訂詞庫、長檔案、繁體中文與 SRT 字幕。">
+<meta name="description" content="免上傳的語音轉文字工具。辨識直接在你的電腦裡執行，錄音與檔案不會離開你的電腦。能分辨不同的人說話（A、B、C…），填上姓名就直接寫進逐字稿。支援自訂詞庫、長檔案、繁體中文與 SRT 字幕。">
 <style>
 :root{
   --bg:#f6f4ef; --card:#ffffff; --ink:#1d1f23; --muted:#6b6f76; --line:#e4e0d6;
@@ -73,6 +73,7 @@ audio{width:100%;margin-top:14px}
 .live{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--bg);color:var(--muted);font-size:15px;min-height:1.7em;max-height:160px;overflow:auto;white-space:pre-wrap}
 .segs{margin-top:14px;display:grid;gap:2px}
 .seg{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:8px 10px;border-radius:8px}
+.segs.spk .seg{grid-template-columns:120px auto 1fr}
 .seg:hover{background:var(--accent-soft)}
 .seg time{font:13px/1.9 ui-monospace,Menlo,monospace;color:var(--accent);cursor:pointer}
 .seg span[contenteditable]{outline:none}
@@ -98,7 +99,37 @@ dialog h3{margin:0 0 14px;font-size:20px}
 footer{margin-top:40px;color:var(--muted);font-size:13px;font-family:system-ui,sans-serif;text-align:center}
 footer a{color:inherit}
 .hidden{display:none!important}
-@media (max-width:560px){.seg{grid-template-columns:1fr;gap:0}}
+/* ---- 分辨說話的人 ---- */
+:root{--s0:#0f6e5a;--s0b:#e3f1ec;--s1:#b0482b;--s1b:#fbe9e3;--s2:#2f5aa8;--s2b:#e6edfa;--s3:#8a5a00;--s3b:#f8eed8;--s4:#7a3fa0;--s4b:#f1e7f7;--s5:#3d6b1f;--s5b:#e9f2e1}
+@media (prefers-color-scheme:dark){:root{--s0:#3fbf9b;--s0b:#183029;--s1:#f08a6c;--s1b:#3a211a;--s2:#86a9f0;--s2b:#1c2538;--s3:#f2c063;--s3b:#2d2716;--s4:#c79be6;--s4b:#2c1f36;--s5:#9fd27a;--s5b:#1f2b17}}
+.feature{margin-top:12px;display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.feature .ic{font-size:26px;line-height:1}
+.feature h3{margin:0 0 2px;font-size:16px}
+.feature p{margin:0;font-size:14.5px;color:var(--muted)}
+.feature .demo{margin-top:8px;font:14px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink)}
+.feature .demo b{display:inline-block;min-width:3.4em}
+.new{font:600 11px/1 system-ui,sans-serif;padding:3px 7px;border-radius:999px;background:var(--danger);color:#fff;vertical-align:2px;margin-left:6px}
+.spkopt{margin-top:14px;padding:14px 16px;border-radius:12px;border:2px solid var(--accent);background:var(--accent-soft)}
+.spkopt .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:system-ui,sans-serif}
+.spkopt label.ck{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;font-size:15.5px}
+.spkopt input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.spkopt select{width:auto;margin:0;padding:6px 10px}
+.spkopt p{margin:6px 0 0;font-size:13.5px;color:var(--muted);font-family:system-ui,sans-serif}
+.who{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:2px 10px;margin:0;width:auto;font:600 13px/1.6 "Noto Sans TC","PingFang TC",system-ui,sans-serif;cursor:pointer;max-width:9em;text-overflow:ellipsis;align-self:start;margin-top:3px}
+.people{margin-top:16px;padding:16px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.people h3{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:8px}
+.people .hint{margin:0 0 12px}
+.person{display:grid;grid-template-columns:auto 1fr minmax(150px,220px);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.person:first-of-type{border-top:0}
+.person .tag{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:999px;font:700 15px/1 system-ui,sans-serif}
+.person .first{font-size:15px;min-width:0}
+.person .first small{display:block;font:12.5px/1.5 system-ui,sans-serif;color:var(--muted)}
+.person .first q{quotes:"「" "」"}
+.person .first button{margin-left:6px;vertical-align:1px}
+.person input{margin:0}
+.merged{font:12.5px system-ui,sans-serif;color:var(--accent);margin-top:4px}
+@media (max-width:560px){.person{grid-template-columns:auto 1fr}.person input{grid-column:1/-1}}
+@media (max-width:560px){.seg,.segs.spk .seg{grid-template-columns:1fr;gap:0}.segs.spk .seg .who{justify-self:start}}
 </style>
 <!-- 拼音（詞庫同音字校正用）與簡繁轉換：都在瀏覽器裡執行 -->
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
@@ -116,8 +147,16 @@ footer a{color:inherit}
 
   <header>
     <h1>語音轉文字</h1>
-    <p>語音辨識直接在你的電腦裡執行，支援自訂詞庫、長時間錄音、繁體中文與字幕檔。</p>
+    <p>語音辨識直接在你的電腦裡執行，<b>能分辨不同的人說話</b>，支援自訂詞庫、長時間錄音、繁體中文與字幕檔。</p>
     <div class="privacy">🔒 <b>檔案不會離開你的電腦</b>，完全可以放心你的隱私與機密。錄音、音檔、轉出來的文字都只存在你自己的瀏覽器裡，我們的伺服器看不到、也不保存。</div>
+    <div class="feature">
+      <div class="ic">👥</div>
+      <div>
+        <h3>分辨不同的人說話<span class="new">新功能</span></h3>
+        <p>會議、訪談、對談錄音，會自動分出是誰在說話，標成 A、B、C…。網站會列出每個人說的第一句話，你認出是誰、填上姓名，下載的逐字稿就直接寫好名字：</p>
+        <div class="demo"><b>王小明：</b>我們先看一下這季的數字。<br><b>陳美玲：</b>好，營收比上一季多了一成。</div>
+      </div>
+    </div>
     <div class="badges" id="badges"></div>
   </header>
 
@@ -155,6 +194,11 @@ footer a{color:inherit}
       <span class="meter"><i id="modelMeter"></i></span>
       <button class="small hidden" id="loadBtn">開始下載模型</button>
     </div>
+    <div class="modelbox" id="spkBox">
+      <span class="dot"></span>
+      <span id="spkText">分辨說話者的模型（約 32 MB）：語音模型準備好後會接著準備</span>
+      <span class="meter"><i id="spkMeter"></i></span>
+    </div>
   </section>
 
   <!-- 2. 詞庫 -->
@@ -188,6 +232,20 @@ footer a{color:inherit}
       <input type="file" id="file" accept="audio/*,video/*" class="hidden">
     </div>
     <audio id="player" controls class="hidden"></audio>
+    <div class="spkopt">
+      <div class="top">
+        <label class="ck"><input type="checkbox" id="spkOn" checked> 👥 分辨不同的人說話（A、B、C…）</label>
+        <select id="spkNum" aria-label="說話人數">
+          <option value="0">人數：自動判斷</option>
+          <option value="2">2 個人</option>
+          <option value="3">3 個人</option>
+          <option value="4">4 個人</option>
+          <option value="5">5 個人</option>
+          <option value="6">6 個人</option>
+        </select>
+      </div>
+      <p>轉好文字後會再分辨每一句是誰說的，你可以在結果裡填上每個人的姓名。知道有幾個人的話，選好人數會更準。</p>
+    </div>
     <div class="grid" style="margin-top:14px">
       <label class="f">這次使用的詞庫
         <select id="useVocab"></select>
@@ -215,8 +273,14 @@ footer a{color:inherit}
       <button id="srtBtn" class="ghost">下載 SRT 字幕</button>
       <button id="vttBtn" class="ghost">下載 VTT 字幕</button>
       <button id="reVocabBtn" class="ghost">用詞庫重新校正</button>
+      <button id="reSpkBtn" class="ghost hidden">👥 分辨說話的人</button>
     </div>
     <div class="status" id="resultStatus"></div>
+    <div class="people hidden" id="people">
+      <h3>👥 說話的人 <span class="count" id="peopleCount"></span></h3>
+      <p class="hint">這是每個人說的第一句話，按 ▶ 可以聽聽看。認出是誰就填上姓名，逐字稿和下載的檔案都會改成這個名字。<br>兩個標籤其實是同一個人？填一樣的名字就會合併。某一句標錯了，點那一句前面的名字就能改。</p>
+      <div id="peopleList"></div>
+    </div>
     <div class="segs" id="segs"></div>
   </section>
 
@@ -233,7 +297,7 @@ footer a{color:inherit}
     </div>
   </section>
 
-  <footer>使用開源的 <a href="https://github.com/openai/whisper" target="_blank" rel="noopener">OpenAI Whisper</a>（MIT 授權）與 <a href="https://huggingface.co/docs/transformers.js" target="_blank" rel="noopener">Transformers.js</a>。<br>© <span id="cy">2026</span> wingfeeling. All rights reserved.</footer>
+  <footer>使用開源的 <a href="https://github.com/openai/whisper" target="_blank" rel="noopener">OpenAI Whisper</a>（MIT 授權）、<a href="https://huggingface.co/pyannote/segmentation-3.0" target="_blank" rel="noopener">pyannote</a>、<a href="https://github.com/wenet-e2e/wespeaker" target="_blank" rel="noopener">WeSpeaker</a>（分辨說話的人）與 <a href="https://huggingface.co/docs/transformers.js" target="_blank" rel="noopener">Transformers.js</a>。<br>© <span id="cy">2026</span> wingfeeling. All rights reserved.</footer>
 </div>
 
 <!-- 登入／註冊 -->
@@ -257,6 +321,7 @@ import { LIMITS, UPGRADE_URL, SHOP_URL } from './config.js';
 import * as Auth from './auth.js';
 import * as Store from './store.js';
 import * as Vocab from './vocab.js';
+import { assignSpeakers } from './diarize.js';
 
 const $ = (id) => document.getElementById(id);
 { const y = new Date().getFullYear(); $('cy').textContent = y > 2026 ? '2026–' + y : '2026'; }
@@ -438,6 +503,79 @@ function onProgress(p) {
     done ? '下載完成，啟動模型中…' : `第一次使用，正在下載模型 ${modelPct.toFixed(0)}%（${fmtMB(L)} / ${fmtMB(T)}），只需要下載一次`);
 }
 
+// ================= 分辨說話的人：模型 =================
+const SPK_MODELS = ['/onnx-community/pyannote-segmentation-3.0/', '/onnx-community/wespeaker-voxceleb-resnet34-LM/'];
+let spkState = 'idle', spkPct = 0, spkCached = false;   // idle | downloading | ready | error
+const spkFiles = new Map();
+for (const k of ['spkOn', 'spkNum']) {
+  const v = localStorage.getItem('ww-' + k);
+  if (v !== null) { if (k === 'spkOn') $(k).checked = v === '1'; else $(k).value = v; }
+}
+function setSpk(state, text) {
+  spkState = state;
+  $('spkBox').className = 'modelbox' + (state === 'ready' ? ' ok' : state === 'error' ? ' err' : '');
+  $('spkText').textContent = text;
+  $('spkMeter').style.width = spkPct + '%';
+}
+async function spkIsCached() {
+  try {
+    if (!('caches' in window)) return false;
+    const keys = (await (await caches.open('transformers-cache')).keys()).map((r) => r.url);
+    return SPK_MODELS.every((m) => keys.some((u) => u.includes(m) && /\.onnx/.test(u)));
+  } catch { return false; }
+}
+async function loadSpkModels() {
+  if (spkState === 'downloading' || spkState === 'ready') return;
+  spkFiles.clear(); spkPct = 0;
+  spkCached = await spkIsCached();
+  setSpk('downloading', spkCached ? '分辨說話者的模型已存在你的電腦裡，啟動中…' : '正在下載分辨說話者的模型（約 32 MB，只需要下載一次）…');
+  worker.postMessage({ type: 'dload' });
+}
+function onSpkProgress(p) {
+  if (!p.file || !/\.onnx/.test(p.file)) return;
+  if (p.status === 'progress') spkFiles.set(p.file, { loaded: p.loaded || 0, total: p.total || 0 });
+  else if (p.status === 'done') { const f = spkFiles.get(p.file); if (f) f.loaded = f.total; }
+  else return;
+  let L = 0, T = 0;
+  for (const f of spkFiles.values()) { L += f.loaded; T += f.total; }
+  if (!T || spkCached || spkState === 'ready') return;
+  spkPct = Math.min(100, L / T * 100);
+  setSpk('downloading', `正在下載分辨說話者的模型 ${spkPct.toFixed(0)}%（${fmtMB(L)} / ${fmtMB(T)}），只需要下載一次`);
+}
+$('spkOn').onchange = () => {
+  localStorage.setItem('ww-spkOn', $('spkOn').checked ? '1' : '0');
+  $('spkNum').disabled = !$('spkOn').checked;
+  if ($('spkOn').checked && modelState === 'ready') loadSpkModels();
+};
+$('spkNum').onchange = () => localStorage.setItem('ww-spkNum', $('spkNum').value);
+$('spkNum').disabled = !$('spkOn').checked;
+
+let dResolve = null, dStep = null;
+function runDiarize(audio, numSpeakers) {
+  return new Promise((res, rej) => {
+    dResolve = { res, rej };
+    worker.postMessage({ type: 'diarize', audio, numSpeakers }, [audio.buffer]);
+  });
+}
+// 依第一次出現的順序重新編號（第一個說話的 = A），沒被分到任何一句的人就不列出來
+function compactSpk(segs) {
+  const map = new Map();
+  const out = segs.map((s) => {
+    if (s.spk == null) return s;
+    if (!map.has(s.spk)) map.set(s.spk, map.size);
+    return { ...s, spk: map.get(s.spk) };
+  });
+  return { segs: out, n: map.size };
+}
+// 分辨說話的人（整段音檔），回傳標好說話者的句子；失敗回傳 null
+async function detectSpeakers(audio, segs, showPct) {
+  if (spkState !== 'ready') loadSpkModels();
+  dStep = showPct;
+  const r = await runDiarize(audio, +$('spkNum').value || 0);
+  dStep = null;
+  return compactSpk(assignSpeakers(segs, r.turns));
+}
+
 // ================= 詞庫 =================
 let lists = [], curList = null;
 async function loadVocabLists() {
@@ -563,6 +701,7 @@ function setAudio(blob, name) {
   setStatus('');
   checkDraft();
   updateGo();
+  updateReSpk();
 }
 function checkLength() {
   const max = lim().maxMinutes * 60;
@@ -752,11 +891,25 @@ async function start({ cut = false, resume = null }) {
     checkDraft();
     return;
   }
-  clearInterval(tick); busy = false; keepAwake(false);
-  $('stopBtn').classList.add('hidden'); $('live').classList.add('hidden'); $('pbar').classList.add('hidden');
+  clearInterval(tick);
+  $('stopBtn').classList.add('hidden'); $('live').classList.add('hidden');
   const complete = segs.length === 0 || doneSec >= dur - 0.5;
-  if (!complete) { updateGo(); setStatus(`已停止，轉到 ${clock(doneSec)}。進度已存起來，之後可以接著轉。`); checkDraft(); return; }
-  await finish(segs, { name: audioName, duration: dur, settings, created: t0 }, false, Date.now() - t0, cut);
+  if (!complete) { busy = false; keepAwake(false); $('pbar').classList.add('hidden'); updateGo(); setStatus(`已停止，轉到 ${clock(doneSec)}。進度已存起來，之後可以接著轉。`); checkDraft(); return; }
+  // ---- 分辨說話的人 ----
+  let spk = null, spkErr = '';
+  if ($('spkOn').checked && segs.length) {
+    $('pbar').firstElementChild.style.width = '0%';
+    setStatus('文字轉好了，正在分辨是誰在說話…請不要關閉網頁。');
+    try {
+      spk = await detectSpeakers(audio, segs, (x) => {
+        $('pbar').firstElementChild.style.width = (x * 100) + '%';
+        setStatus(`文字轉好了，正在分辨是誰在說話… ${(x * 100).toFixed(0)}%。請不要關閉網頁。`);
+      });
+    } catch (e) { spkErr = e.message || String(e); }
+  }
+  busy = false; keepAwake(false); $('pbar').classList.add('hidden');
+  await finish(spk ? spk.segs : segs, { name: audioName, duration: dur, settings, created: t0, speakers: spk ? spk.n : 0 }, false, Date.now() - t0, cut);
+  if (spkErr) setStatus($('status').textContent + `（分辨說話的人沒有成功：${spkErr}。可以在結果上方按「分辨說話的人」再試一次。）`);
   await Store.clearDraft(owner);
   updateGo();
 }
@@ -776,11 +929,13 @@ async function finish(rawSegs, info, partial = false, ms = 0, cut = false) {
     created: Date.now(), duration: info.duration, segs,
     model: (info.settings || {}).model, vocab: list ? list.name : '',
   };
+  if (info.speakers) rec.speakers = Array.from({ length: info.speakers }, () => ({ name: '' }));
   await Store.putTranscript(rec);
   const removed = await Store.enforceLimit(owner, lim().keepTranscripts);
   showResult(rec, true);
   const parts = [`✅ 完成，共 ${segs.length} 段`];
   if (ms) parts.push(`花了 ${clock(ms / 1000)}`);
+  if (rec.speakers) parts.push(`分辨出 ${rec.speakers.length} 個人在說話，請在下面填上每個人的姓名`);
   if (list) parts.push(`詞庫「${list.name}」校正了 ${hits} 處`);
   setStatus(parts.join('，') + '。已存到你的電腦。');
   if (removed) setStatus($('status').textContent + `（免費版只保留最近 ${lim().keepTranscripts} 筆，已自動刪除較舊的 ${removed} 筆）`);
@@ -797,28 +952,123 @@ $('script').onchange = () => localStorage.setItem('ww-script', $('script').value
 
 // ================= 結果 =================
 let current = null, saveTimer = null;
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const letter = (i) => LETTERS[i] || ('說話者' + (i + 1));
+const hasSpk = (rec) => !!(rec && rec.speakers && rec.speakers.length);
+// 這個人要顯示的名字：有填姓名就用姓名，沒有就用 A、B、C
+const spkName = (speakers, i) => ((speakers && speakers[i] && speakers[i].name || '').trim() || letter(i));
+const spkColor = (i) => `color:var(--s${i % 6});background:var(--s${i % 6}b)`;
+
 function showResult(rec, fromAudio) {
   current = rec;
   $('resultName').textContent = rec.name;
   $('resultStatus').textContent = fromAudio ? '' : '這是之前轉的紀錄（從你的電腦讀出來）。' + (audioBlob ? '' : '要點時間播放，請先在上面選回同一個音檔。');
   const segs = $('segs'); segs.innerHTML = '';
+  const spkMode = hasSpk(rec);
+  segs.classList.toggle('spk', spkMode);
   rec.segs.forEach((s) => {
     const row = document.createElement('div'); row.className = 'seg';
     row.dataset.s = s.start; row.dataset.e = s.end;
     const tm = document.createElement('time'); tm.textContent = clock(s.start) + ' → ' + clock(s.end);
     const tx = document.createElement('span'); tx.contentEditable = 'true'; tx.textContent = s.text;
-    tm.onclick = () => { const p = $('player'); if (!p.src) return; p.currentTime = s.start; p.play(); };
+    tm.onclick = () => playAt(s.start);
     tx.oninput = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveEdits, 800); };
-    row.append(tm, tx); segs.appendChild(row);
+    row.append(tm);
+    if (spkMode) {
+      row.dataset.spk = s.spk ?? 0;
+      const sel = document.createElement('select'); sel.className = 'who'; sel.title = '說這句話的人（點一下可以改）';
+      sel.onchange = () => {
+        let k = sel.value;
+        if (k === 'new') { rec.speakers.push({ name: '' }); k = String(rec.speakers.length - 1); }
+        row.dataset.spk = k;
+        refreshSpeakers(); saveEdits();
+      };
+      row.append(sel);
+    }
+    row.append(tx); segs.appendChild(row);
   });
+  if (spkMode) refreshSpeakers(); else $('people').classList.add('hidden');
+  updateReSpk();
   $('resultCard').classList.remove('hidden');
   document.querySelectorAll('.hitem').forEach((h) => h.classList.toggle('cur', h.dataset.id === rec.id));
   if (fromAudio) $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+function playAt(t) { const p = $('player'); if (!p.src) return; p.currentTime = t; p.play(); }
+
+// 更新每一句前面的名字，以及「說話的人」清單
+function refreshSpeakers() {
+  const sp = current.speakers;
+  const rows = [...document.querySelectorAll('.seg')];
+  rows.forEach((r) => {
+    const sel = r.querySelector('select.who'); if (!sel) return;
+    const k = +r.dataset.spk;
+    sel.innerHTML = '';
+    sp.forEach((_, i) => sel.add(new Option(spkName(sp, i), String(i))));
+    sel.add(new Option('＋ 新的人', 'new'));
+    sel.value = String(k); sel.style.cssText = spkColor(k);
+  });
+  renderPeople(rows);
+}
+function renderPeople(rows) {
+  const sp = current.speakers;
+  const list = $('peopleList');
+  list.innerHTML = '';
+  let shown = 0;
+  sp.forEach((p, i) => {
+    const mine = rows.filter((r) => +r.dataset.spk === i);
+    if (!mine.length && !(p.name || '').trim()) return;   // 沒有任何一句、也沒取名字的人就不列
+    shown++;
+    const first = mine[0];
+    const el = document.createElement('div'); el.className = 'person';
+    const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = letter(i); tag.style.cssText = spkColor(i);
+    const fx = document.createElement('div'); fx.className = 'first';
+    const sm = document.createElement('small');
+    sm.textContent = mine.length ? `第一次說話 ${clock(+first.dataset.s)}，共 ${mine.length} 句` : '目前沒有句子';
+    fx.append(sm);
+    if (first) {
+      const t = first.querySelector('span[contenteditable]').textContent.trim();
+      const q = document.createElement('q'); q.textContent = t.length > 70 ? t.slice(0, 70) + '…' : t;
+      const pb = document.createElement('button'); pb.className = 'ghost small'; pb.textContent = '▶ 聽'; pb.title = '播放這一句';
+      pb.onclick = () => playAt(+first.dataset.s);
+      fx.append(q, pb);
+    }
+    const mg = document.createElement('div'); mg.className = 'merged'; mg.dataset.spk = i; fx.append(mg);
+    const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = `${letter(i)} 是誰？輸入姓名`; inp.value = p.name || ''; inp.dataset.spk = i;
+    inp.setAttribute('aria-label', `${letter(i)} 的姓名`);
+    inp.oninput = () => {
+      p.name = inp.value;
+      document.querySelectorAll('.seg select.who').forEach((sel) => { const o = sel.options[i]; if (o) o.textContent = spkName(sp, i); });
+      updateMerged();
+      clearTimeout(saveTimer); saveTimer = setTimeout(saveEdits, 800);
+    };
+    el.append(tag, fx, inp); list.appendChild(el);
+  });
+  updateMerged();
+  $('peopleCount').textContent = `共 ${shown} 人`;
+  $('people').classList.toggle('hidden', !shown);
+}
+// 同名的人提示「會當成同一個人」
+function updateMerged() {
+  const sp = current.speakers;
+  document.querySelectorAll('.person .merged').forEach((m) => {
+    const i = +m.dataset.spk, n = (sp[i].name || '').trim();
+    const same = n ? sp.map((x, j) => j).filter((j) => j !== i && (sp[j].name || '').trim() === n) : [];
+    m.textContent = same.length ? `和 ${same.map(letter).join('、')} 同名，逐字稿裡會當成同一個人` : '';
+    m.classList.toggle('hidden', !same.length);
+  });
+}
+function updateReSpk() {
+  const b = $('reSpkBtn');
+  b.classList.toggle('hidden', !(current && audioBlob));
+  b.textContent = hasSpk(current) ? '👥 重新分辨說話的人' : '👥 分辨說話的人';
+  b.disabled = busy;
+}
 function currentSegs() {
-  return [...document.querySelectorAll('.seg')].map((r) => ({
-    start: +r.dataset.s, end: +r.dataset.e, text: r.querySelector('span').textContent.trim(),
-  })).filter((s) => s.text);
+  return [...document.querySelectorAll('.seg')].map((r) => {
+    const o = { start: +r.dataset.s, end: +r.dataset.e, text: r.querySelector('span[contenteditable]').textContent.trim() };
+    if (r.dataset.spk !== undefined) o.spk = +r.dataset.spk;
+    return o;
+  }).filter((s) => s.text);
 }
 async function saveEdits() {
   if (!current) return;
@@ -826,11 +1076,37 @@ async function saveEdits() {
   await Store.putTranscript(current);
   $('resultStatus').textContent = '修改已存到你的電腦 ✓';
 }
+// 用目前選的音檔，替這筆紀錄分辨說話的人
+$('reSpkBtn').onclick = async () => {
+  if (!current || !audioBlob || busy) return;
+  if (hasSpk(current) && current.speakers.some((p) => (p.name || '').trim()) && !confirm('重新分辨會清掉已經填好的姓名，確定嗎？')) return;
+  const rec = current;
+  busy = true; updateGo(); updateReSpk();
+  const say = (t, err = false) => { $('resultStatus').textContent = t; $('resultStatus').className = 'status' + (err ? ' err' : ''); };
+  try {
+    say('讀取音檔中…');
+    let audio = await decode(audioBlob);
+    const dur = audio.length / SR;
+    if (dur + 3 < rec.duration || (Math.abs(dur - rec.duration) > 3 && !/前 \d+ 分鐘/.test(rec.name))) throw new Error('上面選的音檔跟這筆紀錄不是同一個，請先選回同一個音檔');
+    if (dur > rec.duration + 1) audio = audio.slice(0, Math.ceil(rec.duration * SR));
+    say('正在分辨是誰在說話…（第一次會先下載約 32 MB 的模型）');
+    const r = await detectSpeakers(audio, currentSegs(), (x) => say(`正在分辨是誰在說話… ${(x * 100).toFixed(0)}%`));
+    rec.segs = r.segs; rec.speakers = Array.from({ length: r.n }, () => ({ name: '' })); rec.edited = Date.now();
+    await Store.putTranscript(rec);
+    busy = false; updateGo();
+    if (current === rec) showResult(rec, false);
+    say(`✅ 分辨出 ${r.n} 個人在說話，請在下面填上每個人的姓名。`);
+    renderHistory();
+  } catch (e) {
+    busy = false; updateGo(); updateReSpk();
+    say('分辨說話的人沒有成功：' + (e.message || e), true);
+  }
+};
 $('reVocabBtn').onclick = async () => {
   const { rules, list } = activeRules();
   if (!rules) { $('resultStatus').textContent = '請先在上面「這次使用的詞庫」選一個有內容的詞庫。'; return; }
   let hits = 0;
-  document.querySelectorAll('.seg span').forEach((sp) => { const r = Vocab.correct(sp.textContent, rules); hits += r.hits.length; sp.textContent = r.text; });
+  document.querySelectorAll('.seg span[contenteditable]').forEach((sp) => { const r = Vocab.correct(sp.textContent, rules); hits += r.hits.length; sp.textContent = r.text; });
   await saveEdits();
   $('resultStatus').textContent = `用詞庫「${list.name}」校正了 ${hits} 處，已存檔。`;
 };
@@ -847,12 +1123,12 @@ async function renderHistory() {
   for (const t of all) {
     const el = document.createElement('div'); el.className = 'hitem' + (current && current.id === t.id ? ' cur' : ''); el.dataset.id = t.id;
     const d = new Date(t.created);
-    el.innerHTML = `<div class="meta"><div class="name"></div><div class="sub">${d.toLocaleString('zh-TW', { hour12: false })}　${clock(t.duration)}　${t.segs.length} 段${t.vocab ? '　詞庫：' + esc(t.vocab) : ''}</div></div>`;
+    el.innerHTML = `<div class="meta"><div class="name"></div><div class="sub">${d.toLocaleString('zh-TW', { hour12: false })}　${clock(t.duration)}　${t.segs.length} 段${hasSpk(t) ? '　👥 ' + t.speakers.length + ' 人' : ''}${t.vocab ? '　詞庫：' + esc(t.vocab) : ''}</div></div>`;
     el.querySelector('.name').textContent = t.name;
     const mk = (label, fn, cls = 'ghost small') => { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = fn; el.appendChild(b); };
     mk('開啟', () => { showResult(t, false); $('resultCard').scrollIntoView({ behavior: 'smooth' }); }, 'small');
-    mk('TXT', () => save(toTxt(t.segs), t.name, 'txt', 'text/plain'));
-    mk('SRT', () => save(toSrt(t.segs), t.name, 'srt', 'application/x-subrip'));
+    mk('TXT', () => save(toTxt(t.segs, t.speakers), t.name, 'txt', 'text/plain'));
+    mk('SRT', () => save(toSrt(t.segs, t.speakers), t.name, 'srt', 'application/x-subrip'));
     mk('刪除', async () => {
       if (!confirm(`刪除「${t.name}」？刪除後無法復原。`)) return;
       await Store.deleteTranscript(t.id);
@@ -897,7 +1173,12 @@ worker.onmessage = (e) => {
     modelPct = 100;
     setModel('ready', `✅ 模型已就緒（${m.device === 'webgpu' ? 'GPU 加速' : 'CPU'}）${modelCached ? '，已存在你的電腦，下次不用再下載' : '，已存到你的電腦，下次開啟就不用再下載'}`);
     if (queued && audioBlob) start(queued);
+    if ($('spkOn').checked) loadSpkModels();   // 語音模型好了，接著準備分辨說話者的模型
   }
+  else if (m.type === 'dprogress') onSpkProgress(m.p);
+  else if (m.type === 'dready') { if (spkState !== 'ready') { spkPct = 100; setSpk('ready', `✅ 分辨說話者的模型已就緒${spkCached ? '，已存在你的電腦' : '，已存到你的電腦，下次不用再下載'}`); } }
+  else if (m.type === 'dstep') { dStep && dStep(m.x); }
+  else if (m.type === 'dresult') { dResolve && dResolve.res(m.r); dResolve = null; }
   else if (m.type === 'partial') { liveText += m.text; $('live').textContent = makeConvCached()(liveText.slice(-2000)); $('live').scrollTop = 1e9; }
   else if (m.type === 'chunk') { partProgress && partProgress(m.n); }
   else if (m.type === 'result') { partResolve && partResolve.res(m.out); partResolve = null; }
@@ -906,6 +1187,10 @@ worker.onmessage = (e) => {
       queued = null;
       setModel('error', '模型載入失敗：' + m.message + '。可以換小一點的模型，或按右邊重試。');
       $('loadBtn').textContent = '重試';
+    } else if (m.phase === 'dload' || m.phase === 'diarize') {
+      if (spkState !== 'ready') setSpk('error', '分辨說話者的模型載入失敗：' + m.message + '。轉文字時會再試一次。');
+      if (m.phase === 'dload') spkState = 'idle';
+      if (dResolve) { dResolve.rej(new Error(m.message)); dResolve = null; }
     } else if (partResolve) { partResolve.rej(new Error(m.message)); partResolve = null; }
   }
 };
@@ -923,9 +1208,23 @@ function clock(sec, ms = false, sep = '.') {
   const base = (h ? p(h) + ':' : '') + p(m) + ':' + p(s);
   return ms ? p(h) + ':' + p(m) + ':' + p(s) + sep + p(Math.round(sec % 1 * 1000) % 1000, 3) : base;
 }
-const toTxt = (segs) => segs.map((s) => s.text).join('\n');
-const toSrt = (segs) => segs.map((s, i) => `${i + 1}\n${clock(s.start, true, ',')} --> ${clock(s.end, true, ',')}\n${s.text}\n`).join('\n');
-const toVtt = (segs) => 'WEBVTT\n\n' + segs.map((s) => `${clock(s.start, true)} --> ${clock(s.end, true)}\n${s.text}\n`).join('\n');
+// 有分辨說話的人：每一行前面寫上「姓名：」，同一個人連續說的幾句併成一行
+const useSpk = (segs, sp) => !!(sp && sp.length && segs.some((s) => s.spk != null));
+const lineText = (s, sp) => (useSpk([s], sp) ? spkName(sp, s.spk) + '：' : '') + s.text;
+const glue = (a, b) => (/[\u3000-\u9fff\uff00-\uffef]$/.test(a) || /^[\u3000-\u9fff\uff00-\uffef]/.test(b) ? a + b : a + ' ' + b);
+function toTxt(segs, sp) {
+  if (!useSpk(segs, sp)) return segs.map((s) => s.text).join('\n');
+  const out = [];
+  let who = null;
+  for (const s of segs) {
+    const n = spkName(sp, s.spk);
+    if (n === who) out[out.length - 1] = glue(out[out.length - 1], s.text);
+    else { out.push(n + '：' + s.text); who = n; }
+  }
+  return out.join('\n');
+}
+const toSrt = (segs, sp) => segs.map((s, i) => `${i + 1}\n${clock(s.start, true, ',')} --> ${clock(s.end, true, ',')}\n${lineText(s, sp)}\n`).join('\n');
+const toVtt = (segs, sp) => 'WEBVTT\n\n' + segs.map((s) => `${clock(s.start, true)} --> ${clock(s.end, true)}\n${lineText(s, sp)}\n`).join('\n');
 function save(text, name, ext, type) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }));
@@ -934,12 +1233,13 @@ function save(text, name, ext, type) {
 }
 const curName = () => (current ? current.name : audioName);
 $('copyBtn').onclick = async () => {
-  await navigator.clipboard.writeText(toTxt(currentSegs()));
+  await navigator.clipboard.writeText(toTxt(currentSegs(), current && current.speakers));
   $('copyBtn').textContent = '已複製 ✓'; setTimeout(() => ($('copyBtn').textContent = '複製全文'), 1500);
 };
-$('txtBtn').onclick = () => save(toTxt(currentSegs()), curName(), 'txt', 'text/plain');
-$('srtBtn').onclick = () => save(toSrt(currentSegs()), curName(), 'srt', 'application/x-subrip');
-$('vttBtn').onclick = () => save(toVtt(currentSegs()), curName(), 'vtt', 'text/vtt');
+const curSp = () => current && current.speakers;
+$('txtBtn').onclick = () => save(toTxt(currentSegs(), curSp()), curName(), 'txt', 'text/plain');
+$('srtBtn').onclick = () => save(toSrt(currentSegs(), curSp()), curName(), 'srt', 'application/x-subrip');
+$('vttBtn').onclick = () => save(toVtt(currentSegs(), curSp()), curName(), 'vtt', 'text/vtt');
 
 // ================= 啟動 =================
 renderAccount();
