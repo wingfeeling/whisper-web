@@ -164,13 +164,10 @@ footer a{color:inherit}
   <section class="card">
     <h2><span class="step">1</span>辨識模型 <span class="sub">開啟網頁就會自動準備，不用另外按</span></h2>
     <div class="grid">
-      <label class="f">模型（越大越準、越慢）
-        <select id="model">
-          <option value="onnx-community/whisper-base">Base：快速（約 80 MB）</option>
-          <option value="onnx-community/whisper-small">Small：均衡（約 250 MB）</option>
-          <option value="onnx-community/whisper-large-v3-turbo">Large v3 Turbo：最準（約 1.6 GB，建議有 GPU）</option>
-        </select>
-      </label>
+      <div class="f">模型
+        <input type="hidden" id="model" value="onnx-community/whisper-large-v3-turbo">
+        <div style="padding:9px 0;font-weight:600">Whisper Large v3 Turbo（約 1.6 GB，建議有 GPU）</div>
+      </div>
       <label class="f">語言
         <select id="lang">
           <option value="chinese" selected>中文（國語）</option>
@@ -430,14 +427,15 @@ try {
 // 請瀏覽器不要自動清掉模型與紀錄
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
 
-const saved = localStorage.getItem('ww-model');
-$('model').value = saved || (gpu.ok ? 'onnx-community/whisper-large-v3-turbo' : 'onnx-community/whisper-small');
+// 只提供 Large v3 Turbo，小、中模型辨識率不夠，不讓使用者選
+try { localStorage.removeItem('ww-model'); } catch {}
 for (const k of ['lang', 'script']) { const v = localStorage.getItem('ww-' + k); if (v) $(k).value = v; }
 
 function pickConfig(model) {
   if (gpu.ok) {
     const isTurbo = model.includes('turbo');
-    return { device: 'webgpu', dtype: { encoder_model: gpu.f16 ? 'fp16' : (isTurbo ? 'q4' : 'fp32'), decoder_model_merged: 'q4' } };
+    // 解碼器不用 q4（4 位元壓縮會明顯降低中文辨識率）：支援半精度的 GPU 用 fp16（檔案大小跟 q4 差不多），否則用 fp32
+    return { device: 'webgpu', dtype: { encoder_model: gpu.f16 ? 'fp16' : (isTurbo ? 'q4' : 'fp32'), decoder_model_merged: gpu.f16 ? 'fp16' : 'fp32' } };
   }
   return { device: 'wasm', dtype: { encoder_model: 'q8', decoder_model_merged: 'q8' } };
 }
@@ -485,7 +483,6 @@ async function loadModel(force = false) {
   worker.postMessage({ type: 'load', model, ...pickConfig(model) });
 }
 $('loadBtn').onclick = () => loadModel(true);
-$('model').onchange = () => { localStorage.setItem('ww-model', $('model').value); loadModel(true); };
 $('lang').onchange = () => localStorage.setItem('ww-lang', $('lang').value);
 
 function onProgress(p) {
