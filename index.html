@@ -229,6 +229,7 @@ footer a{color:inherit}
       <input type="file" id="file" accept="audio/*,video/*" class="hidden">
     </div>
     <audio id="player" controls class="hidden"></audio>
+    <label class="ck" style="display:block;margin:10px 0"><input type="checkbox" id="enhOn" checked> 🎚️ 先整理錄音再辨識：濾掉低頻雜音、把每個人的音量調平均（建議開啟，會議錄音特別有用）</label>
     <div class="spkopt">
       <div class="top">
         <label class="ck"><input type="checkbox" id="spkOn" checked> 👥 分辨不同的人說話（A、B、C…）</label>
@@ -319,6 +320,7 @@ import * as Auth from './auth.js';
 import * as Store from './store.js';
 import * as Vocab from './vocab.js';
 import { assignSpeakers } from './diarize.js';
+import { enhance, isJunk } from './enhance.js';
 
 const $ = (id) => document.getElementById(id);
 { const y = new Date().getFullYear(); $('cy').textContent = y > 2026 ? '2026–' + y : '2026'; }
@@ -504,6 +506,8 @@ function onProgress(p) {
 const SPK_MODELS = ['/onnx-community/pyannote-segmentation-3.0/', '/onnx-community/wespeaker-voxceleb-resnet34-LM/'];
 let spkState = 'idle', spkPct = 0, spkCached = false;   // idle | downloading | ready | error
 const spkFiles = new Map();
+$('enhOn').checked = localStorage.getItem('ww-enhOn') !== '0';
+$('enhOn').onchange = () => localStorage.setItem('ww-enhOn', $('enhOn').checked ? '1' : '0');
 for (const k of ['spkOn', 'spkNum']) {
   const v = localStorage.getItem('ww-' + k);
   if (v !== null) { if (k === 'spkOn') $(k).checked = v === '1'; else $(k).value = v; }
@@ -829,6 +833,11 @@ async function start({ cut = false, resume = null }) {
                   : '這個檔案讀不出聲音，請換成 mp3、m4a 或 wav 再試一次。', true);
     return;
   }
+  if ($('enhOn').checked) {
+    setStatus('整理錄音中（濾雜音、調整音量）…');
+    await new Promise((r) => setTimeout(r, 30));
+    audio = enhance(audio, SR);
+  }
   let dur = audio.length / SR;
   audioDur = dur;
   const maxSec = lim().maxMinutes * 60;
@@ -839,7 +848,7 @@ async function start({ cut = false, resume = null }) {
   const parts = planParts(audio);
   const segs = resume ? resume.segs.slice() : [];
   const startAt = resume ? Math.round(resume.doneUntil * SR) : 0;
-  const settings = { model: $('model').value, lang: $('lang').value, vocabId: $('useVocab').value };
+  const settings = { model: $('model').value, lang: $('lang').value, vocabId: $('useVocab').value, enhance: $('enhOn').checked };
   const t0 = Date.now();
   let doneSec = startAt / SR;
   $('pbar').classList.remove('hidden');
@@ -873,7 +882,11 @@ async function start({ cut = false, resume = null }) {
         const e0 = c.timestamp[1] ?? Math.min(s0 + 3, (b - from) / SR);
         last = e0;
         const text = (c.text || '').trim();
-        if (text) segs.push({ start: off + s0, end: off + e0, text });
+        if (isJunk(text)) continue;
+        // 同一句連續重複（Whisper 卡住時會一直重複），只留一次
+        const prev = segs[segs.length - 1], prev2 = segs[segs.length - 2];
+        if (prev && prev2 && prev.text === text && prev2.text === text) { prev.end = off + e0; continue; }
+        segs.push({ start: off + s0, end: off + e0, text });
       }
       doneSec = b / SR;
       liveText += '\n';
@@ -884,7 +897,7 @@ async function start({ cut = false, resume = null }) {
   } catch (e) {
     clearInterval(tick); busy = false; keepAwake(false); updateGo();
     $('stopBtn').classList.add('hidden'); $('live').classList.add('hidden'); $('pbar').classList.add('hidden');
-    setStatus('出錯了：' + e.message + '。已完成的部分已經存起來，可以重新整理網頁後接著轉；也可以換小一點的模型試試。', true);
+    setStatus('出錯了：' + e.message + '。已完成的部分已經存起來，可以重新整理網頁後接著轉。如果一直出錯，可能是電腦記憶體不夠，請關掉其他分頁或程式再試。', true);
     checkDraft();
     return;
   }
